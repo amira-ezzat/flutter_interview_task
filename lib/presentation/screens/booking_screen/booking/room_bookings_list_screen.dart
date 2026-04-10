@@ -20,6 +20,7 @@ class _RoomBookingsListState extends State<RoomBookingsList>
   late TabController _tabController;
 
   @override
+  @override
   void initState() {
     super.initState();
 
@@ -37,12 +38,10 @@ class _RoomBookingsListState extends State<RoomBookingsList>
       if (_tabController.indexIsChanging) return;
 
       final roomId = widget.rooms[_tabController.index].id;
-      print("Switched to room: $roomId");
 
       context.read<BookingCubit>().fetchBookings(roomId);
     });
   }
-
   @override
   void dispose() {
     _tabController.dispose();

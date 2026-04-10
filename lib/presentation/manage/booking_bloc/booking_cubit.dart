@@ -8,7 +8,8 @@ class BookingCubit extends Cubit<BookingState> {
   final GetBookings getBookings;
   final CreateBooking createBooking;
   bool justAdded = false;
-  List<Booking> currentBookings = [];
+  Map<int, List<Booking>> roomBookings = {};
+  int? currentRoomId;
   DateTime _toDateTime(String date, String time) {
     final timeParts = time.split(":");
 
@@ -27,44 +28,55 @@ class BookingCubit extends Cubit<BookingState> {
       : super(BookingInitial());
 
   void fetchBookings(int roomId) async {
-    print("Fetch Start for room: $roomId");
+    currentRoomId = roomId;
+
+    if (roomBookings.containsKey(roomId)) {
+      emit(BookingLoaded(roomBookings[roomId]!));
+      return;
+    }
 
     emit(BookingLoading());
 
     try {
-      currentBookings = await getBookings(roomId);
+      final result = await getBookings(roomId);
 
-      print("Fetch Done: ${currentBookings.length}");
+      roomBookings[roomId] = result;
 
-      emit(BookingLoaded(currentBookings));
+      emit(BookingLoaded(result));
     } catch (e) {
       emit(BookingError(e.toString()));
     }
   }
-    bool isTimeAvailable(String date, String start, String end) {
-      for (var booking in currentBookings) {
-        if (booking.date == date) {
+  bool isTimeAvailable(String date, String start, String end) {
+    final roomId = currentRoomId;
+    final list = roomBookings[roomId] ?? [];
 
-          final existingStart = DateTime.parse("${booking.date} ${booking.startTime}");
-          final existingEnd = DateTime.parse("${booking.date} ${booking.endTime}");
+    for (var booking in list) {
+      if (booking.date == date) {
+        final existingStart = _toDateTime(booking.date, booking.startTime);
+        final existingEnd = _toDateTime(booking.date, booking.endTime);
 
-          final newStart = DateTime.parse("$date $start");
-          final newEnd = DateTime.parse("$date $end");
+        final newStart = _toDateTime(date, start);
+        final newEnd = _toDateTime(date, end);
 
-          bool isOverlap = !(newEnd.isBefore(existingStart) ||
-              newStart.isAfter(existingEnd));
+        bool isOverlap = !(newEnd.isBefore(existingStart) ||
+            newStart.isAfter(existingEnd));
 
-          if (isOverlap) return false;
-        }
+        if (isOverlap) return false;
       }
-      return true;
     }
 
+    return true;
+  }
   void addBooking(Booking booking) async {
     try {
       emit(BookingCreateLoading());
 
-      final conflict = currentBookings.any((b) {
+      final roomId = booking.roomId;
+
+      final list = roomBookings[roomId] ?? [];
+
+      final conflict = list.any((b) {
         if (b.date != booking.date) return false;
 
         final existingStart = _toDateTime(b.date, b.startTime);
@@ -84,13 +96,13 @@ class BookingCubit extends Cubit<BookingState> {
 
       await createBooking(booking);
 
-      currentBookings.add(booking);
+      // update cache
+      roomBookings[roomId] = [...list, booking];
 
-      emit(BookingLoaded(List.from(currentBookings)));
+      emit(BookingLoaded(roomBookings[roomId]!));
       emit(BookingSuccess());
 
     } catch (e) {
       emit(BookingError(e.toString()));
     }
-  }
-}
+  }}
