@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_interview_task/presentation/manage/booking_bloc/booking_cubit.dart';
 import 'package:flutter_interview_task/presentation/manage/room_bloc/rooms_cubit.dart';
 import 'package:flutter_interview_task/presentation/screens/home_screen/home_screen.dart';
+import 'package:flutter_interview_task/presentation/screens/splash_screen/splash_screen.dart';
 
 import 'data/data_sources/bookings_remote_data_source.dart';
 import 'data/data_sources/rooms_remote_data_source.dart';
@@ -48,15 +49,18 @@ class MyApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => RoomsCubit(getRooms)..fetchRooms(),
+          create: (_) => RoomsCubit(getRooms),
         ),
         BlocProvider(
           create: (_) => BookingCubit(getBookings, createBooking),
         ),
       ],
       child: MaterialApp(
+        theme: ThemeData(
+          scaffoldBackgroundColor: Colors.white,
+        ),
         debugShowCheckedModeBanner: false,
-        home: HomeScreen(),
+        home: SplashScreen(),
       ),
     );
   }

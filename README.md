@@ -26,9 +26,13 @@ flutter run
 The project follows Clean Architecture:
 
 lib/
-├── data/        (API services, models, repositories implementation)
-├── domain/      (Entities, repository contracts, use cases)
-└── presentation/(UI, Cubits, screens, widgets)
+├── core/            → Shared resources (API client, constants, utilities)
+│   ├── api/         → Dio helper and network configuration
+│   ├── utils/       → App colors, images, constants, helpers
+│
+├── data/            → API services, models, repository implementation
+├── domain/          → Entities, repository contracts, use cases
+└── presentation/    → UI layer (Cubit, screens, widgets)
 
 ---
 
@@ -75,6 +79,10 @@ Request Body:
 
 ## ✨ Features
 
+### 🟣 Splash Screen
+Animated startup screen
+Preloads data before navigation
+
 ### 🏢 Rooms List
 - Displays meeting rooms
 - Shows room name + capacity
@@ -104,8 +112,7 @@ Request Body:
 
 ## ⏱️ Time Spent
 
-~ 3 hours
-
+~ 3–4 hours
 ---
 
 ## 📦 Deliverables
@@ -117,6 +124,11 @@ Request Body:
 
 ---
 ## 📸 Screenshots
+
+### 🏠 Home Screen
+![Splash Screen](screenshots/splash.png)
+
+---
 
 ### 🏠 Home Screen
 ![Home Screen](screenshots/home.png)

@@ -7,7 +7,7 @@ class RoomsCubit extends Cubit<RoomsState> {
 
   RoomsCubit(this.getRooms) : super(RoomsInitial());
 
-  void fetchRooms() async {
+  Future<void> fetchRooms() async {
     emit(RoomsLoading());
     try {
       final rooms = await getRooms();
